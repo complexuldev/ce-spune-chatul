@@ -158,19 +158,28 @@ const LINE=/^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2
 const MEDIA=/^<?(media omitted|media lipsă|conținut media omis|fișier media omis|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|imagine omisă|videoclip omis|audio omis|autocolant omis|attached:|atașat:)/i;
 function parse(text){
   text=text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[\u202f\u00a0]/g,' ');
+  const lines=text.split(/\r?\n/),sigs={};
+  const info=lines.map(line=>{
+    const m=line.match(LINE);if(!m)return null;
+    const pre=line.slice(0,line.length-m[8].length);
+    const sig=(line[0]==='['?'B':'')+pre.replace(/\d+/g,'9').replace(/\s+/g,' ').replace(/[AaPp]\.?\s?[Mm]\.?/,'P').trim();
+    sigs[sig]=(sigs[sig]||0)+1;return {m,sig};
+  });
+  const top=Object.keys(sigs).sort((a,b)=>sigs[b]-sigs[a])[0];
   const raw=[];let cur=null;
-  for(const line of text.split(/\r?\n/)){
-    const m=line.match(LINE);
-    if(m){
-      const rest=m[8];const c=rest.indexOf(': ');
+  lines.forEach((line,i)=>{
+    const x=info[i];
+    if(x&&x.sig===top){
+      const m=x.m,rest=m[8];const c=rest.indexOf(': ');
       if(c>0&&c<60){cur={a:+m[1],b:+m[2],c:+m[3],h:+m[4],mi:+m[5],s:+(m[6]||0),ap:m[7]||'',who:rest.slice(0,c).trim(),txt:rest.slice(c+2)};raw.push(cur)}
       else cur=null;
     }else if(cur&&line)cur.txt+='\n'+line;
-  }
+  });
+  const kept=raw;
   let order='dmy';
-  if(raw.some(r=>r.a>31))order='ymd';else if(raw.some(r=>r.b>12))order='mdy';
+  if(kept.some(r=>r.a>31))order='ymd';else if(kept.some(r=>r.b>12))order='mdy';
   const out=[];
-  for(const r of raw){
+  for(const r of kept){
     let d,mo,y;
     if(order==='ymd'){y=r.a;mo=r.b;d=r.c}else if(order==='mdy'){mo=r.a;d=r.b;y=r.c}else{d=r.a;mo=r.b;y=r.c}
     if(y<100)y+=2000;let h=r.h;const ap=r.ap.toLowerCase();
@@ -329,20 +338,27 @@ function render(me){
   $('again').onclick=()=>{$('res').hidden=true;$('start').hidden=false;$('file').value='';window.scrollTo(0,0)};
   $('copy').onclick=async()=>{const txt=$('audit').innerText;try{await navigator.clipboard.writeText(txt)}catch(e){const r=document.createRange();r.selectNodeContents($('audit'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch(_){} }$('copied').hidden=false};
 }
-function choose(){
-  const cnt={};msgs.forEach(m=>cnt[m.who]=(cnt[m.who]||0)+1);
-  people=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
-  if(people.length<2){showErr('Am găsit un singur participant. Exportă o conversație cu cel puțin două persoane.');return}
+let allMsgs=[];
+function fold(keep){const out=[];for(const m of allMsgs){if(!keep.has(m.who)){if(out.length)out[out.length-1]={...out[out.length-1],txt:out[out.length-1].txt+'\n'+m.who+': '+m.txt};continue}out.push(m)}return out}
+function choose(showAll){
+  const cnt={};allMsgs.forEach(m=>cnt[m.who]=(cnt[m.who]||0)+1);
+  const everyone=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  if(everyone.length<2){showErr('Am găsit un singur participant. Exportă o conversație cu cel puțin două persoane.');return}
+  const lim=Math.max(3,allMsgs.length*.02);
+  people=showAll?everyone:everyone.filter((p,i)=>i<2||cnt[p]>=lim);
+  msgs=fold(new Set(people));
+  const hidden=everyone.length-people.length;
   $('pickInfo').textContent=`Am găsit ${nf(msgs.length)} de mesaje de la ${people.length} persoane. Alege-te ca să știu de partea cui sunt cifrele.`;
-  $('chips').innerHTML=people.slice(0,30).map((p,i)=>`<button class="chip" type="button" data-i="${i}">${esc(p)} <span style="color:var(--soft);font-weight:400">· ${nf(cnt[p])}</span></button>`).join('');
-  $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b)render(people[+b.dataset.i])};
+  $('chips').innerHTML=people.slice(0,40).map((p,i)=>`<button class="chip" type="button" data-i="${i}">${esc(p)} <span style="color:var(--soft);font-weight:400">· ${nf(cnt[p])}</span></button>`).join('')+
+    (hidden?`<button class="chip" type="button" id="showAll" style="border-style:dashed;color:var(--soft)">Lipsește cineva? Arată toate cele ${everyone.length} nume</button>`:'');
+  $('chips').onclick=e=>{if(e.target.closest('#showAll')){choose(true);return}const b=e.target.closest('.chip');if(b)render(people[+b.dataset.i])};
   $('start').hidden=true;$('pick').hidden=false;window.scrollTo(0,0);
 }
 function showErr(t){const e=$('err');e.textContent=t;e.hidden=false}
 async function handle(f){
   $('err').hidden=true;isDemo=false;
-  try{const txt=await readFile(f);msgs=parse(txt);
-    if(msgs.length<5){showErr('Nu am recunoscut formatul. Asigură-te că e fișierul exportat din WhatsApp (.txt sau .zip), nu o captură de ecran.');return}
+  try{const txt=await readFile(f);allMsgs=parse(txt);
+    if(allMsgs.length<5){showErr('Nu am recunoscut formatul. Asigură-te că e fișierul exportat din WhatsApp (.txt sau .zip), nu o captură de ecran.');return}
     choose();
   }catch(e){showErr(e.message==='notxt'?'Arhiva nu conține fișierul .txt al conversației.':'Nu am putut citi fișierul. Încearcă exportul „Fără media” sau fișierul .txt din arhivă.')}
 }
