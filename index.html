@@ -80,6 +80,13 @@ details ol{padding-left:20px;margin:6px 0 14px}details li{margin-bottom:6px}
 .audit h4{font:400 24px/1.1 "Instrument Serif",Georgia,serif;margin:22px 0 8px}
 .audit p,.audit li{font-size:16px;line-height:1.65}
 .audit ul{padding-left:20px}
+.ai{margin-top:40px;padding:24px 20px;border-radius:28px;background:#141414;color:#f4f2ee}
+.ai h2{margin:0 0 8px;color:#fff}.ai .lead{color:#b9b4ab;margin:0}
+.ai .btn{background:#ff3d2e;color:#fff}.ai .btn.ghost{background:transparent;color:#f4f2ee;border-color:#3a3a40}
+.ai details{background:#1f1f23;border-color:#2e2e33;color:#f4f2ee}
+.ai input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid #3a3a40;background:#141414;color:#fff;font:16px "Schibsted Grotesk",sans-serif;padding:0 14px;margin:6px 0 10px}
+.ai a{color:#ffb2cc}.ai .note{font-size:14px;color:#b9b4ab;margin-top:10px}
+.story{white-space:normal}.story h4:first-child{margin-top:0}
 .foot{margin-top:28px;text-align:center;color:var(--soft);font-size:14px}
 .demo{font-size:13px;color:var(--soft);margin-top:8px}
 .rise{animation:rise .6s both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
@@ -106,7 +113,7 @@ details ol{padding-left:20px;margin:6px 0 14px}details li{margin-bottom:6px}
     <p><strong>iPhone</strong></p>
     <ol><li>Deschide conversația și atinge numele persoanei sus.</li><li>Derulează jos → <em>Exportă chatul</em> → <em>Fără media</em>.</li><li>Alege <em>Salvează în Fișiere</em>, apoi alege fișierul .zip aici.</li></ol>
   </details>
-  <div class="priv"><span aria-hidden="true">🔒</span><span>Totul se calculează direct în browserul tău. Conversația nu e trimisă nicăieri și dispare când închizi pagina.</span></div>
+  <div class="priv"><span aria-hidden="true">🔒</span><span>Statisticile se calculează direct în browserul tău. Conversația ajunge la un AI doar dacă alegi tu asta, la final.</span></div>
 </section>
 
 <section id="pick" hidden>
@@ -116,7 +123,7 @@ details ol{padding-left:20px;margin:6px 0 14px}details li{margin-bottom:6px}
 </section>
 
 <section id="res" hidden></section>
-<p class="foot">Făcut pentru distracție · nimic nu părăsește telefonul tău</p>
+<p class="foot">Făcut pentru distracție</p>
 </main>
 
 <script>
@@ -330,6 +337,14 @@ function render(me){
   <div class="first rise"><div class="lbl" style="color:var(--soft)">${fdate(msgs[0].t)}</div>${first.map(m=>`<div class="msg ${m.who===me?'r':'l'}"><em>${esc(m.who===me?'Tu':m.who)}</em>${esc(m.txt.slice(0,300))}</div>`).join('')}</div>
   <article class="audit rise" id="audit"><h3>${A.title}</h3><div class="by">Raport generat automat din ${nf(S.total)} de mesaje · doar pentru amuzament</div>${A.html}</article>
   <div class="btns"><button class="btn" id="copy" type="button">Copiază raportul</button><button class="btn ghost" id="again" type="button">Altă conversație</button></div>
+  <section class="ai rise"><h2>Povestea voastră, spusă brutal</h2><p class="lead">Un AI citește toată conversația și scrie povestea relației, cu momente reale, tipare și un verdict fără menajamente.</p>
+  <div class="btns"><button class="btn" id="aiCopy" type="button">Copiază pentru Claude / ChatGPT</button></div>
+  <p class="note" id="aiCopied" hidden></p>
+  <details><summary>Sau scrie povestea direct aici (cheie Claude API)</summary>
+  <label for="aiKey" class="note" style="display:block">Cheia ta Anthropic API (începe cu sk-ant-). Rămâne doar în acest browser.</label>
+  <input id="aiKey" type="password" autocomplete="off" placeholder="sk-ant-...">
+  <button class="btn" id="aiRun" type="button">Scrie povestea</button><p class="note" id="aiStatus"></p></details>
+  <article class="audit story" id="aiOut" hidden></article></section>
   <p id="copied" class="demo" hidden>Copiat. Lipește-l unde vrei.</p>`;
   $('start').hidden=true;$('pick').hidden=true;$('res').hidden=false;window.scrollTo(0,0);
   // count up
@@ -338,6 +353,7 @@ function render(me){
   requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('[data-w]').forEach(d=>d.style.width=d.dataset.w+'%'),80));
   $('again').onclick=()=>{$('res').hidden=true;$('start').hidden=false;$('file').value='';window.scrollTo(0,0)};
   $('copy').onclick=async()=>{const txt=$('audit').innerText;try{await navigator.clipboard.writeText(txt)}catch(e){const r=document.createRange();r.selectNodeContents($('audit'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch(_){} }$('copied').hidden=false};
+  aiWire(S,me);
 }
 let allMsgs=[];
 function fold(keep){const out=[];for(const m of allMsgs){if(!keep.has(m.who)){if(out.length)out[out.length-1]={...out[out.length-1],txt:out[out.length-1].txt+'\n'+m.who+': '+m.txt};continue}out.push(m)}return out}
@@ -354,6 +370,58 @@ function choose(showAll){
     (hidden?`<button class="chip" type="button" id="showAll" style="border-style:dashed;color:var(--soft)">Lipsește cineva? Arată toate cele ${everyone.length} nume</button>`:'');
   $('chips').onclick=e=>{if(e.target.closest('#showAll')){choose(true);return}const b=e.target.closest('.chip');if(b)render(people[+b.dataset.i])};
   $('start').hidden=true;$('pick').hidden=false;window.scrollTo(0,0);
+}
+/* ---------- AI story ---------- */
+function transcript(me){
+  const two=n=>String(n).padStart(2,'0');
+  const line=m=>{const d=new Date(m.t);return `${two(d.getDate())}.${two(d.getMonth()+1)}.${String(d.getFullYear()).slice(2)} ${two(d.getHours())}:${two(d.getMinutes())} ${m.who===me?m.who+' (EU)':m.who}: ${m.media?'[media]':m.txt.replace(/\n/g,' / ')}`};
+  const all=msgs.map(line);const LIM=140000;let tot=all.reduce((a,l)=>a+l.length+1,0);
+  if(tot<=LIM)return {text:all.join('\n'),full:true,n:all.length};
+  const head=all.slice(0,300),tail=[];let size=head.join('\n').length;const budgetTail=LIM*.55;
+  for(let i=all.length-1;i>=300&&size<budgetTail+head.join('\n').length;i--){tail.unshift(all[i]);size+=all[i].length+1}
+  const midStart=300,midEnd=all.length-tail.length,mid=[];const left=LIM-size;const avg=(tot/all.length)||60;const k=Math.max(1,Math.floor((midEnd-midStart)/(left/avg)));
+  for(let i=midStart;i<midEnd;i+=k)mid.push(all[i]);
+  return {text:[...head,'[... mesaje sărite ...]',...mid,'[... mesaje sărite ...]',...tail].join('\n'),full:false,n:all.length};
+}
+function aiPrompt(S,me){
+  const T=S.them,a=S.by[T],b=S.by[me],tr=transcript(me);
+  return `Ești cel mai tăios și amuzant analist de relații din România. Mai jos e o conversație de WhatsApp între mine (${me}, marcat cu „(EU)”) și ${T}.
+
+Citește TOATĂ conversația și scrie, în română, POVESTEA relației noastre, ca un narator brutal de sincer, ironic și fără menajamente:
+- Titlu scurt, de tabloid.
+- Cum a început (folosește primele mesaje reale).
+- Capitolele relației, în ordine cronologică: momentele cheie, schimbările de ton, certurile, perioadele de tăcere, cine a tras de cine. Citează replici reale scurte, cu dată.
+- Tiparele: cine începe, cine răspunde sec, cine dispare, cine se agață, ce ascundem după glume.
+- Cel mai jenant moment și cel mai frumos moment.
+- Verdict brutal: o notă de la 1 la 10 pentru relație, ce suntem de fapt unul pentru celălalt și 3 sfaturi directe.
+Fii dur cu comportamentele, nu cu oamenii: fără insulte despre aspect, origine sau sănătate. Nu inventa nimic ce nu e în conversație. Maximum 900 de cuvinte, paragrafe scurte, subtitluri.
+
+Cifre calculate deja: ${S.total} mesaje între ${fdate(msgs[0].t)} și ${fdate(msgs[msgs.length-1].t)}; ${T}: ${a.n} mesaje (${pct(a.n,S.total)}%), eu: ${b.n} (${pct(b.n,S.total)}%); conversații începute: ${T} ${a.starts}, eu ${b.starts}; timp median de răspuns: ${T} ${dur(a.med)}, eu ${dur(b.med)}; cea mai lungă tăcere: ${dur(S.longest.g)}.
+${tr.full?'Conversația completă':'Conversația e foarte lungă, așa că ai începutul, un eșantion din mijloc și finalul complet'} (${tr.n} mesaje):
+
+${tr.text}`;
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t);return true}catch(e){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand('copy')}catch(_){}ta.remove();return ok}}
+function md(t){return esc(t).replace(/^#{1,4}\s*(.+)$/gm,'<h4>$1</h4>').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').split(/\n{2,}/).map(p=>p.startsWith('<h4>')?p.replace(/\n/g,'<br>'):`<p>${p.replace(/\n/g,'<br>')}</p>`).join('')}
+function aiWire(S,me){
+  $('aiCopy').onclick=async()=>{const p=aiPrompt(S,me);const ok=await copyText(p);const n=$('aiCopied');n.hidden=false;
+    n.innerHTML=ok?`Copiat. Deschide <a href="https://claude.ai/new" target="_blank" rel="noopener">claude.ai</a> sau <a href="https://chatgpt.com" target="_blank" rel="noopener">chatgpt.com</a>, lipește tot textul și trimite.`:'Telefonul nu a permis copierea. Încearcă din nou sau din alt browser.'};
+  try{$('aiKey').value=localStorage.getItem('aiKey')||''}catch(e){}
+  $('aiRun').onclick=async()=>{
+    const key=$('aiKey').value.trim(),st=$('aiStatus'),out=$('aiOut');
+    if(!key.startsWith('sk-ant-')){st.textContent='Cheia trebuie să înceapă cu sk-ant-.';return}
+    try{localStorage.setItem('aiKey',key)}catch(e){}
+    st.textContent='Citesc toată conversația… durează cam un minut.';$('aiRun').disabled=true;
+    try{
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+        body:JSON.stringify({model:'claude-sonnet-5-5',max_tokens:3000,messages:[{role:'user',content:aiPrompt(S,me)}]})});
+      const j=await r.json();
+      if(!r.ok)throw new Error(j.error&&j.error.message||('Eroare '+r.status));
+      const text=j.content.filter(c=>c.type==='text').map(c=>c.text).join('\n');
+      out.innerHTML=md(text);out.hidden=false;st.textContent='';out.scrollIntoView({behavior:'smooth'});
+    }catch(e){st.textContent=e.message==='Failed to fetch'?'Nu am putut contacta AI-ul. Verifică internetul și încearcă din nou.':'Nu a mers: '+e.message}
+    $('aiRun').disabled=false;
+  };
 }
 function showErr(t){const e=$('err');e.textContent=t;e.hidden=false}
 async function handle(f){
