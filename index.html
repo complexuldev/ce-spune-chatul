@@ -344,7 +344,7 @@ function choose(showAll){
   const cnt={};allMsgs.forEach(m=>cnt[m.who]=(cnt[m.who]||0)+1);
   const everyone=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   if(everyone.length<2){showErr('Am găsit un singur participant. Exportă o conversație cu cel puțin două persoane.');return}
-  const lim=Math.max(3,allMsgs.length*.02);
+  const lim=Math.max(3,cnt[everyone[1]]*.1);
   people=showAll?everyone:everyone.filter((p,i)=>i<2||cnt[p]>=lim);
   msgs=fold(new Set(people));
   const hidden=everyone.length-people.length;
