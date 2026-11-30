@@ -1,0 +1,375 @@
+test
+<b>x</b><!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ce spune chat-ul</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Schibsted+Grotesk:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jucăuș, intim, ca un „Wrapped” pentru o singură conversație
+   IDEA: un teanc de cartonașe colorate, apoi un articol de ziar-tabloid despre voi
+   PICTURE: numărul uriaș de mesaje pe un câmp roșu-portocaliu, apoi calendarul-grilă
+   COLOUR and TYPE: mentă, liliachiu, roz, roșu-foc; Schibsted Grotesk + Instrument Serif pentru audit
+   LAYOUT: o coloană îngustă de cartonașe (max 640px), ca un story pe telefon */
+:root{color-scheme:light dark;--bg:light-dark(#f4f2ee,#121214);--ink:light-dark(#141414,#f1efea);--soft:light-dark(#6b6862,#a19d96);--card:light-dark(#fff,#1d1d21);--line:light-dark(#e3dfd8,#2c2c31);
+--mint:#7fe0b6;--lilac:#c7b5ff;--pink:#ffb2cc;--peach:#ffc9a3;--fire:#ff3d2e;--sun:#ffb21e;--me:#ffcf3f;--them:#2fbf83;--dark:#141414}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+main{max-width:640px;margin:0 auto;padding:20px 16px 80px}
+h1,h2{font-weight:800;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,8vw,48px);letter-spacing:-.02em}
+h2{font-size:24px;margin:34px 0 12px}
+p{margin:0 0 12px}
+.lead{color:var(--soft);font-size:17px;margin-top:12px}
+.card{border-radius:24px;padding:20px;margin-top:12px;color:var(--dark)}
+.white{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.mint{background:var(--mint)}.lilac{background:var(--lilac)}.pink{background:var(--pink)}.peach{background:var(--peach)}
+.lbl{font-size:14px;font-weight:600;opacity:.75}
+.who{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.big{font-size:clamp(30px,8vw,40px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row>div:last-child{text-align:right}.row>div:last-child .who{justify-content:flex-end}
+.nw{white-space:nowrap}
+/* upload */
+.drop{display:block;margin-top:24px;border:2px dashed light-dark(#cfc9bf,#3a3a40);border-radius:24px;padding:34px 20px;text-align:center;cursor:pointer;background:var(--card);transition:border-color .2s}
+.drop:hover,.drop.on{border-color:var(--fire)}
+.drop b{display:block;font-size:20px;margin-bottom:4px}
+.drop input{position:absolute;opacity:0;width:1px;height:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font:600 16px "Schibsted Grotesk",sans-serif;cursor:pointer;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:focus-visible,.chip:focus-visible,.drop:focus-within{outline:3px solid var(--fire);outline-offset:3px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:4px 18px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details ol{padding-left:20px;margin:6px 0 14px}details li{margin-bottom:6px}
+.priv{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--soft);margin-top:18px}
+.err{color:var(--fire);font-weight:600;margin-top:12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:600 16px "Schibsted Grotesk",sans-serif;cursor:pointer}
+.chip:hover{border-color:var(--ink)}
+/* hero count */
+.hero{background:radial-gradient(120% 90% at 20% 10%,var(--sun),transparent 60%),linear-gradient(160deg,#ff6a3d,var(--fire) 55%,#c4103a);color:#fff;text-align:center;padding:56px 20px 44px;border-radius:28px;margin-top:20px}
+.hero .n{font-size:clamp(64px,20vw,104px);font-weight:800;letter-spacing:-.04em;line-height:1}
+.badge{display:inline-block;margin-top:14px;background:#fff;color:var(--fire);padding:6px 14px;border-radius:999px;font-size:14px;font-weight:800}
+.hero small{display:block;margin-top:14px;opacity:.9;font-size:14px}
+/* calendar */
+.cal{background:#17193a;color:#fff;border-radius:24px;padding:18px 14px;margin-top:12px}
+.calg{display:grid;grid-template-columns:30px repeat(31,minmax(0,1fr));gap:2px;margin-top:10px;font-size:11px}
+.calg i{aspect-ratio:1;border-radius:2px;background:#2a2d5c}
+.calg span{line-height:1;align-self:center;opacity:.7}
+.leg{display:flex;gap:6px;align-items:center;font-size:12px;opacity:.75;margin-top:10px}.leg i{width:12px;height:12px;border-radius:2px}
+/* donut + bars */
+.donut{display:grid;grid-template-columns:96px minmax(0,1fr);gap:16px;align-items:center;margin-top:8px}
+.pc{font-size:28px;font-weight:800;line-height:1.15;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.track{height:12px;border-radius:9px;background:rgba(0,0,0,.08);margin:6px 0 10px;overflow:hidden}
+.track div{height:100%;border-radius:9px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.bars .who{justify-content:space-between}
+.first{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px;margin-top:12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:16px;margin:8px 0;font-size:15px;overflow-wrap:anywhere}
+.msg.l{background:light-dark(#eceae5,#2a2a2f)}.msg.r{background:light-dark(#d9fdd3,#144d37);margin-left:auto}
+.msg em{display:block;font-style:normal;font-size:12px;opacity:.6;margin-bottom:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.grid2 .card{margin-top:0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tags span{background:rgba(0,0,0,.08);border-radius:999px;padding:4px 10px;font-size:14px}
+/* audit */
+.audit{background:#fffdf8;color:#1a1a1a;border-radius:6px;padding:28px 22px;margin-top:34px;box-shadow:0 1px 0 #e6e0d4,0 18px 40px -24px rgba(0,0,0,.35)}
+.audit h3{font:400 clamp(30px,7vw,42px)/1.02 "Instrument Serif",Georgia,serif;margin:0 0 14px;text-transform:uppercase;text-wrap:balance}
+.audit .by{font-size:13px;color:#77706a;border-top:1px solid #e6e0d4;border-bottom:1px solid #e6e0d4;padding:8px 0;margin-bottom:18px}
+.audit h4{font:400 24px/1.1 "Instrument Serif",Georgia,serif;margin:22px 0 8px}
+.audit p,.audit li{font-size:16px;line-height:1.65}
+.audit ul{padding-left:20px}
+.foot{margin-top:28px;text-align:center;color:var(--soft);font-size:14px}
+.demo{font-size:13px;color:var(--soft);margin-top:8px}
+.rise{animation:rise .6s both}@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+@media(prefers-reduced-motion:reduce){.rise{animation:none}.track div{transition:none}}
+@media(max-width:420px){.calg{grid-template-columns:24px repeat(31,minmax(0,1fr));gap:1px}.donut{grid-template-columns:76px minmax(0,1fr)}.pc{font-size:22px}.grid2{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+<section id="start">
+  <h1>Ce spune chat-ul despre voi?</h1>
+  <p class="lead">Încarcă o conversație exportată din WhatsApp și află cine scrie mai mult, cine începe, cât de repede răspundeți și ce verdict primește relația.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="file" accept=".txt,.zip,text/plain,application/zip">
+    <b>Alege chat-ul exportat</b>
+    <span style="color:var(--soft)">fișier .txt sau .zip din WhatsApp</span>
+  </label>
+  <div id="err" class="err" hidden></div>
+  <div class="btns"><button class="btn ghost" id="demoBtn" type="button">Încearcă cu un exemplu</button></div>
+  <details>
+    <summary>Cum export chat-ul? (30 de secunde)</summary>
+    <p style="margin-top:6px"><strong>Android</strong></p>
+    <ol><li>Deschide conversația în WhatsApp.</li><li>Atinge ⋮ (sus, dreapta) → <em>Mai multe</em> → <em>Exportă conversația</em>.</li><li>Alege <em>Fără conținut media</em>.</li><li>Salvează fișierul în telefon (de ex. în Fișiere / Drive) și alege-l aici.</li></ol>
+    <p><strong>iPhone</strong></p>
+    <ol><li>Deschide conversația și atinge numele persoanei sus.</li><li>Derulează jos → <em>Exportă chatul</em> → <em>Fără media</em>.</li><li>Alege <em>Salvează în Fișiere</em>, apoi alege fișierul .zip aici.</li></ol>
+  </details>
+  <div class="priv"><span aria-hidden="true">🔒</span><span>Totul se calculează direct în browserul tău. Conversația nu e trimisă nicăieri și dispare când închizi pagina.</span></div>
+</section>
+
+<section id="pick" hidden>
+  <h1>Care dintre voi ești tu?</h1>
+  <p class="lead" id="pickInfo"></p>
+  <div class="chips" id="chips"></div>
+</section>
+
+<section id="res" hidden></section>
+<p class="foot">Făcut pentru distracție · nimic nu părăsește telefonul tău</p>
+</main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf=n=>Number(n).toLocaleString('ro-RO');
+const H=3600e3,M=60e3,D=24*H;
+let msgs=[],people=[],isDemo=false;
+
+/* ---------- reading files ---------- */
+async function unzipTxt(buf){
+  const v=new DataView(buf),u8=new Uint8Array(buf);let e=-1;
+  for(let i=buf.byteLength-22;i>=Math.max(0,buf.byteLength-70000);i--){if(v.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error('zip');
+  const n=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const files=[];
+  for(let k=0;k<n;k++){
+    if(v.getUint32(p,true)!==0x02014b50)break;
+    const method=v.getUint16(p+10,true),cs=v.getUint32(p+20,true),nl=v.getUint16(p+28,true),xl=v.getUint16(p+30,true),cl=v.getUint16(p+32,true),off=v.getUint32(p+42,true);
+    const name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+    files.push({name,method,cs,off});p+=46+nl+xl+cl;
+  }
+  const txt=files.filter(f=>/\.txt$/i.test(f.name)&&!/__MACOSX/.test(f.name)).sort((a,b)=>(/chat/i.test(b.name)-/chat/i.test(a.name))||b.cs-a.cs)[0];
+  if(!txt)throw new Error('notxt');
+  const lo=txt.off,start=lo+30+v.getUint16(lo+26,true)+v.getUint16(lo+28,true);
+  const data=u8.subarray(start,start+txt.cs);
+  if(txt.method===0)return new TextDecoder().decode(data);
+  const st=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return await new Response(st).text();
+}
+async function readFile(f){
+  const buf=await f.arrayBuffer();const b=new Uint8Array(buf,0,4);
+  if(b[0]===0x50&&b[1]===0x4b)return unzipTxt(buf);
+  return new TextDecoder().decode(buf);
+}
+
+/* ---------- parsing WhatsApp exports (Android + iPhone, RO/EN) ---------- */
+const LINE=/^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([AaPp]\.?\s?[Mm]\.?)?\]?\s*(?:[-–]\s*)?(.*)$/;
+const MEDIA=/^<?(media omitted|media lipsă|conținut media omis|fișier media omis|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|imagine omisă|videoclip omis|audio omis|autocolant omis|attached:|atașat:)/i;
+function parse(text){
+  text=text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[\u202f\u00a0]/g,' ');
+  const raw=[];let cur=null;
+  for(const line of text.split(/\r?\n/)){
+    const m=line.match(LINE);
+    if(m){
+      const rest=m[8];const c=rest.indexOf(': ');
+      if(c>0&&c<60){cur={a:+m[1],b:+m[2],c:+m[3],h:+m[4],mi:+m[5],s:+(m[6]||0),ap:m[7]||'',who:rest.slice(0,c).trim(),txt:rest.slice(c+2)};raw.push(cur)}
+      else cur=null;
+    }else if(cur&&line)cur.txt+='\n'+line;
+  }
+  let order='dmy';
+  if(raw.some(r=>r.a>31))order='ymd';else if(raw.some(r=>r.b>12))order='mdy';
+  const out=[];
+  for(const r of raw){
+    let d,mo,y;
+    if(order==='ymd'){y=r.a;mo=r.b;d=r.c}else if(order==='mdy'){mo=r.a;d=r.b;y=r.c}else{d=r.a;mo=r.b;y=r.c}
+    if(y<100)y+=2000;let h=r.h;const ap=r.ap.toLowerCase();
+    if(ap.startsWith('p')&&h<12)h+=12;if(ap.startsWith('a')&&h===12)h=0;
+    const t=new Date(y,mo-1,d,h,r.mi,r.s).getTime();if(isNaN(t))continue;
+    const txt=r.txt.trim();
+    out.push({t,who:r.who,txt,media:MEDIA.test(txt)});
+  }
+  return out.sort((x,y)=>x.t-y.t);
+}
+
+/* ---------- stats ---------- */
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),k=s.length>>1;return s.length%2?s[k]:(s[k-1]+s[k])/2};
+const dayKey=t=>{const d=new Date(t);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()};
+const STOP=new Set('și si sa să de la in în cu pe nu da ce ca că un o e am ai are mai eu tu el ea ne te ma mă imi îmi iti îți mi ti ți se le lui ei din pt pentru dar sau cum cand când unde asa așa doar acum azi mâine maine ok bine deci era fi fost voi vrei vreau ceva asta aia ăsta aia este sunt esti ești poate tot toate foarte mult chiar nici daca dacă care cine cat cât si-a s-a l-am m-am the a an and to of you i it is in that me my for on be so not this are was have with just but what do your at no yes ya ye da omitted media lipsă null message deleted mesaj șters'.split(' '));
+function compute(me){
+  const by={};people.forEach(p=>by[p]={n:0,words:0,media:0,starts:0,replies:[],love:0,q:0});
+  let starts=0;const gaps=[];let longest={g:0,from:0,to:0};const days={};const hours=Array(24).fill(0);const wd=Array(7).fill(0);
+  const wc={},ec={};
+  msgs.forEach((m,i)=>{
+    const s=by[m.who];if(!s)return;s.n++;if(m.media)s.media++;
+    const words=m.media?[]:m.txt.toLowerCase().match(/[\p{L}']+/gu)||[];s.words+=words.length;
+    if(!m.media){for(const w of words)if(w.length>2&&!STOP.has(w))wc[w]=(wc[w]||0)+1;
+      for(const e of m.txt.match(/\p{Extended_Pictographic}/gu)||[])ec[e]=(ec[e]||0)+1;
+      if(/te iubesc|te ador|love you|luv u|ily\b|iubire|iubitule|iubito/i.test(m.txt))s.love++;
+      if(m.txt.includes('?'))s.q++;}
+    const d=new Date(m.t);days[dayKey(m.t)]=(days[dayKey(m.t)]||0)+1;hours[d.getHours()]++;wd[d.getDay()]++;
+    const p=msgs[i-1];
+    if(!p||m.t-p.t>=6*H){s.starts++;starts++}
+    if(p){const g=m.t-p.t;if(g>longest.g)longest={g,from:p.t,to:m.t};
+      if(p.who!==m.who&&g<24*H)s.replies.push(g);}
+  });
+  people.forEach(p=>by[p].med=median(by[p].replies));
+  const total=msgs.length;
+  const others=people.filter(p=>p!==me).sort((a,b)=>by[b].n-by[a].n);
+  const them=others[0];
+  let topDay=null;for(const k in days)if(!topDay||days[k]>days[topDay])topDay=k;
+  const activeDays=Object.keys(days).length;
+  const span=Math.max(1,Math.round((msgs[total-1].t-msgs[0].t)/D)+1);
+  return {by,me,them,others,total,starts,longest,days,hours,wd,topDay,activeDays,span,group:people.length>2,
+    words:Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,8),emojis:Object.entries(ec).sort((a,b)=>b[1]-a[1]).slice(0,8)};
+}
+
+/* ---------- formatting ---------- */
+function dur(ms){
+  if(ms==null)return '—';
+  const s=ms/1000;if(s<60)return Math.round(s)+' sec';
+  const m=s/60;if(m<60){const r=Math.round(m);return r+(r===1?' minut':(r>=20?' de minute':' minute'))}
+  const h=m/60;if(h<24){const r=Math.round(h*10)/10;return String(r).replace('.',',')+(r===1?' oră':(r>=20&&r%1===0?' de ore':' ore'))}
+  const d=Math.round(h/24);return d+(d===1?' zi':(d>=20?' de zile':' zile'));
+}
+const MONTHS=['ian','feb','mar','apr','mai','iun','iul','aug','sep','oct','nov','dec'];
+const MONTHS_L=['ianuarie','februarie','martie','aprilie','mai','iunie','iulie','august','septembrie','octombrie','noiembrie','decembrie'];
+const DAYS_L=['duminica','lunea','marțea','miercurea','joia','vinerea','sâmbăta'];
+const fdate=t=>{const d=new Date(t);return d.getDate()+' '+MONTHS_L[d.getMonth()]+' '+d.getFullYear()};
+const fkey=k=>{const [y,m,d]=k.split('-');return d+' '+MONTHS_L[m-1]+' '+y};
+const pct=(a,b)=>b?Math.round(a/b*100):0;
+const name=p=>p==='__me'?'Tu':p;
+
+/* ---------- report text (offline, generated from the numbers) ---------- */
+function audit(S){
+  const me=S.by[S.me],th=S.by[S.them],T=S.them;
+  const pMe=pct(me.n,S.total),pTh=pct(th.n,S.total);
+  const big=pTh>=pMe?T:'tu',bigP=Math.max(pMe,pTh),smallP=Math.min(pMe,pTh);
+  let title,intro;
+  if(S.group){title=`Auditul unui grup: ${esc(S.others.length+1)} oameni, ${nf(S.total)} de mesaje, un singur vinovat`;}
+  else if(bigP>=65)title=pTh>pMe?`Auditul unui om disperat: ${pTh}% din mesaje sunt scrise de ${esc(T)}`:`Auditul unui om disperat: ${pMe}% din mesaje sunt ale tale`;
+  else if(bigP>=55)title=`Auditul unei relații aproape corecte: ${pMe}% tu, ${pTh}% ${esc(T)}`;
+  else title=`Auditul unei armonii suspecte: ${pMe}% vs ${pTh}%`;
+  const mr=me.med,tr=th.med;
+  const P=[];
+  P.push(`Lasă telefonul pe masă un minut și ascultă. Am citit toate cele ${nf(S.total)} de mesaje dintre tine și ${esc(T)}, de pe ${fdate(msgs[0].t)} până pe ${fdate(msgs[msgs.length-1].t)}. În ${nf(S.span)} de zile ați vorbit în ${nf(S.activeDays)} dintre ele${S.activeDays/S.span>.7?', adică practic zilnic. Asta nu mai e o conversație, e o chirie':S.activeDays/S.span>.35?'. Ritm de oameni care țin unul la altul, dar au și o viață':'. Restul zilelor? Liniște. Multă liniște'}.`);
+  let math=`<strong>${esc(T)}</strong>: ${pTh}% din mesaje (${nf(th.n)}). <strong>Tu</strong>: ${pMe}% (${nf(me.n)}).`;
+  let mathC;
+  if(bigP>=65&&pTh>pMe)mathC=`Practic ${esc(T)} ține un podcast, iar tu ești publicul care mai lasă câte un like. Mesajele tale arată ca resturile de propoziții pe care le arunci din mers.`;
+  else if(bigP>=65)mathC=`Tu duci conversația în spate ca pe un rucsac plin. ${esc(T)} apare din când în când, ca un semnal Wi-Fi în tren.`;
+  else if(bigP>=55)mathC=`Un ușor dezechilibru: ${big==='tu'?'tu':'cealaltă parte'} scrie mai mult. Nimic grav, dar contabilul din mine a notat.`;
+  else mathC=`Aproape egal. Ori sunteți foarte sănătoși emoțional, ori v-ați înțeles pe ascuns să vă numărați mesajele.`;
+  P.push('<h4>Matematica</h4><ul><li>'+math.split('. ').join('.</li><li>')+'</li></ul><p>'+mathC+'</p>');
+  if(mr!=null&&tr!=null){
+    const fast=mr<tr?'tu':T,slow=mr<tr?T:'tu',ratio=Math.max(mr,tr)/Math.max(1,Math.min(mr,tr));
+    let h=`<h4>Discrepanța temporală: ${dur(Math.min(mr,tr))} vs ${dur(Math.max(mr,tr))}</h4><p>Timpul median de răspuns: ${esc(T)} răspunde în ${dur(tr)}, tu în ${dur(mr)}. `;
+    h+=ratio>8?`${fast==='tu'?'Tu răspunzi':esc(fast)+' răspunde'} cât ai zice „văzut”, iar ${slow==='tu'?'tu răspunzi':esc(slow)+' răspunde'} ca și cum mesajele ar veni prin poștă, cu timbru. Diferența e de ${Math.round(ratio)} ori.`
+      :ratio>2?`${fast==='tu'?'Tu ești':esc(fast)+' e'} clar mai grăbit(ă) să răspundă. Celălalt are, se pare, și alte aplicații pe telefon.`
+      :`Ritmuri aproape identice. Sincronizați ca două semafoare de pe același bulevard.`;
+    P.push(h+'</p>');
+  }
+  const sMe=pct(me.starts,S.starts),sTh=pct(th.starts,S.starts);
+  P.push(`<h4>Cine trage de conversație</h4><p>Din ${nf(S.starts)} conversații pornite după o pauză de câteva ore, ${esc(T)} a început ${sTh}%, tu ${sMe}%. ${Math.abs(sMe-sTh)>25?(sMe>sTh?'Tu bați la ușă de fiecare dată. Măcar o dată, lasă ușa să se deschidă singură.':esc(T)+' bate la ușă de fiecare dată. Tu doar deschizi, uneori.'):'Inițiativa e împărțită corect. Rar, dar se întâmplă.'}</p>`);
+  if(S.longest.g>2*D)P.push(`<h4>Tăcerea cea mare</h4><p>Cea mai lungă pauză: ${dur(S.longest.g)}, între ${fdate(S.longest.from)} și ${fdate(S.longest.to)}. Cine a rupt tăcerea? ${esc(msgs.find(m=>m.t===S.longest.to).who===S.me?'Tu':msgs.find(m=>m.t===S.longest.to).who)}. Notat.</p>`);
+  if(me.love+th.love>0)P.push(`<h4>Declarații</h4><p>Cuvinte de iubire numărate: ${esc(T)} ${nf(th.love)}, tu ${nf(me.love)}. ${th.love>me.love*2?'Cineva iubește cu voce tare, cineva doar dă din cap.':me.love>th.love*2?'Tu le spui. Celălalt le citește.':'Echilibru frumos. Aproape suspect de frumos.'}</p>`);
+  const verdict=bigP>=65?(pTh>pMe?`Dacă tu n-ai mai deschide WhatsApp-ul de mâine, ${esc(T)} ar mai scrie singur(ă) încă vreo două săptămâni, din inerție. Răspunde mai des. Sau măcar mai lung.`:`Fă un test: nu mai scrie primul(a) o săptămână. Vezi cine apare. Rezultatul îți va spune tot ce trebuie să știi.`):`Verdict: conversație sănătoasă, cu mici abateri de la regulament. Se acordă viză de continuare.`;
+  P.push(`<h4>Verdictul</h4><p>${verdict}</p>`);
+  return {title,html:P.map(x=>x.startsWith('<')?x:`<p>${x}</p>`).join('')};
+}
+
+/* ---------- rendering ---------- */
+function donut(a,b){const r=40,c=2*Math.PI*r,fa=a/(a+b||1);
+  return `<svg viewBox="0 0 100 100" width="100%" aria-hidden="true"><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--me)" stroke-width="16"/><circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--them)" stroke-width="16" stroke-dasharray="${fa*c} ${c}" transform="rotate(-90 50 50)" stroke-linecap="butt"/></svg>`}
+function calendar(S){
+  const last=new Date(msgs[msgs.length-1].t);const rows=[];
+  const max=Math.max(...Object.values(S.days));
+  for(let k=11;k>=0;k--){
+    const d=new Date(last.getFullYear(),last.getMonth()-k,1);const y=d.getFullYear(),m=d.getMonth();const dim=new Date(y,m+1,0).getDate();
+    let r=`<span>${MONTHS[m]}</span>`;
+    for(let i=1;i<=31;i++){
+      if(i>dim){r+='<i style="background:transparent"></i>';continue}
+      const n=S.days[y+'-'+(m+1)+'-'+i]||0;
+      const f=n?Math.min(1,.25+Math.sqrt(n/max)*.75):0;
+      r+=`<i title="${i} ${MONTHS_L[m]}: ${n} mesaje" style="${n?`background:rgba(255,${Math.round(178-90*f)},30,${f})`:''}"></i>`;
+    }
+    rows.push(r);
+  }
+  return `<div class="cal"><div class="who" style="font-size:16px">Calendar · ultimele 12 luni</div><div class="calg">${rows.join('')}</div><div class="leg">puține<i style="background:#2a2d5c"></i><i style="background:rgba(255,150,30,.4)"></i><i style="background:rgba(255,120,30,.7)"></i><i style="background:rgba(255,88,30,1)"></i>multe</div></div>`;
+}
+function render(me){
+  const S=compute(me),T=S.them,a=S.by[T],b=S.by[me];
+  const pT=pct(a.n,S.total),pM=pct(b.n,S.total);
+  const signal=S.total/S.span>30?'Semnal excelent':S.total/S.span>8?'Semnal bun':S.total/S.span>2?'Semnal slab':'Aproape fără semnal';
+  const besth=S.hours.indexOf(Math.max(...S.hours));const bestwd=S.wd.indexOf(Math.max(...S.wd));
+  const A=audit(S);
+  const first=msgs.slice(0,4);
+  const dotT='<span class="dot" style="background:var(--them)"></span>',dotM='<span class="dot" style="background:var(--me)"></span>';
+  const row=(lbl,vT,vM,cls)=>`<div class="card ${cls} rise"><div class="lbl">${lbl}</div><div class="row" style="margin-top:8px"><div><div class="who">${dotT}${esc(T)}</div><div class="big">${vT}</div></div><div><div class="who">${dotM}Tu</div><div class="big">${vM}</div></div></div></div>`;
+  const bar=(lbl,x,y,cls)=>{const s=x+y||1;return `<div class="card ${cls} rise bars"><div class="lbl">${lbl}</div><div style="margin-top:10px"><div class="who"><span style="display:flex;gap:6px;align-items:center">${dotT}${esc(T)}</span><span>${pct(x,s)}%</span></div><div class="track"><div style="width:0;background:var(--them)" data-w="${pct(x,s)}"></div></div><div class="who"><span style="display:flex;gap:6px;align-items:center">${dotM}Tu</span><span>${pct(y,s)}%</span></div><div class="track"><div style="width:0;background:#e0a800" data-w="${pct(y,s)}"></div></div></div></div>`};
+  const all=[me,...S.others].sort((x,y)=>S.by[y].n-S.by[x].n),mx=S.by[all[0]].n||1;
+  const others=S.group?`<div class="card white rise"><div class="lbl">Tot grupul</div>${all.slice(0,10).map(p=>`<div class="who" style="justify-content:space-between;margin-top:8px"><span>${esc(p===me?'Tu':p)}</span><span>${nf(S.by[p].n)}</span></div><div class="track"><div style="width:0;background:var(--fire)" data-w="${pct(S.by[p].n,mx)}"></div></div>`).join('')}</div>`:'';
+  $('res').innerHTML=`
+  ${isDemo?'<p class="demo">Date de exemplu, generate automat. Încarcă propriul chat pentru rezultatele tale.</p>':''}
+  <div class="hero rise"><div class="n" id="cnt">0</div><div>mesaje între tine și ${esc(S.group?'grup':T)}</div><span class="badge">${signal}</span><small>${fdate(msgs[0].t)} — ${fdate(msgs[msgs.length-1].t)}</small></div>
+  ${calendar(S)}
+  <h2>Cine vorbește, cine începe</h2>
+  ${row('Mesaje',nf(a.n),nf(b.n),'mint')}
+  <div class="card lilac rise"><div class="lbl">Cât din conversație e a fiecăruia</div><div class="donut"><div>${donut(a.n,b.n)}</div><div><div class="pc">${pT}% <span class="who">${dotT}${esc(T)}</span></div><div class="pc">${pM}% <span class="who">${dotM}Tu</span></div></div></div></div>
+  ${bar('Cine începe conversația (după o pauză de 6+ ore)',a.starts,b.starts,'pink')}
+  ${others}
+  <h2>Ritmul vostru</h2>
+  ${row('Timp median de răspuns',`<span style="font-size:.75em">${dur(a.med)}</span>`,`<span style="font-size:.75em">${dur(b.med)}</span>`,'lilac')}
+  <div class="grid2" style="margin-top:12px">
+    <div class="card peach rise"><div class="lbl">Cea mai intensă zi</div><div class="big">${nf(S.days[S.topDay])}</div><div>${fkey(S.topDay)}</div></div>
+    <div class="card mint rise"><div class="lbl">Cea mai lungă tăcere</div><div class="big nw">${dur(S.longest.g)}</div><div>din ${fdate(S.longest.from)}</div></div>
+    <div class="card pink rise"><div class="lbl">Ora de vârf</div><div class="big">${String(besth).padStart(2,'0')}:00</div><div>vorbiți cel mai mult ${DAYS_L[bestwd]}</div></div>
+    <div class="card lilac rise"><div class="lbl">Cuvinte scrise</div><div class="big">${nf(a.words+b.words)}</div><div>${esc(T)} ${nf(a.words)} · tu ${nf(b.words)}</div></div>
+  </div>
+  ${S.emojis.length||S.words.length?`<div class="card white rise">${S.emojis.length?`<div class="lbl">Emoji preferate</div><div class="tags" style="font-size:22px">${S.emojis.map(e=>`<span>${esc(e[0])} <small style="font-size:13px">${nf(e[1])}</small></span>`).join('')}</div>`:''}${S.words.length?`<div class="lbl" style="margin-top:14px">Cuvintele voastre</div><div class="tags">${S.words.map(w=>`<span>${esc(w[0])} · ${nf(w[1])}</span>`).join('')}</div>`:''}</div>`:''}
+  <h2>Totul a început aici</h2>
+  <div class="first rise"><div class="lbl" style="color:var(--soft)">${fdate(msgs[0].t)}</div>${first.map(m=>`<div class="msg ${m.who===me?'r':'l'}"><em>${esc(m.who===me?'Tu':m.who)}</em>${esc(m.txt.slice(0,300))}</div>`).join('')}</div>
+  <article class="audit rise" id="audit"><h3>${A.title}</h3><div class="by">Raport generat automat din ${nf(S.total)} de mesaje · doar pentru amuzament</div>${A.html}</article>
+  <div class="btns"><button class="btn" id="copy" type="button">Copiază raportul</button><button class="btn ghost" id="again" type="button">Altă conversație</button></div>
+  <p id="copied" class="demo" hidden>Copiat. Lipește-l unde vrei.</p>`;
+  $('start').hidden=true;$('pick').hidden=true;$('res').hidden=false;window.scrollTo(0,0);
+  // count up
+  const el=$('cnt'),end=S.total,t0=performance.now(),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step=now=>{const k=reduce?1:Math.min(1,(now-t0)/1400);el.textContent=nf(Math.round(end*(1-Math.pow(1-k,3))));if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
+  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('[data-w]').forEach(d=>d.style.width=d.dataset.w+'%'),80));
+  $('again').onclick=()=>{$('res').hidden=true;$('start').hidden=false;$('file').value='';window.scrollTo(0,0)};
+  $('copy').onclick=async()=>{const txt=$('audit').innerText;try{await navigator.clipboard.writeText(txt)}catch(e){const r=document.createRange();r.selectNodeContents($('audit'));const s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand('copy')}catch(_){} }$('copied').hidden=false};
+}
+function choose(){
+  const cnt={};msgs.forEach(m=>cnt[m.who]=(cnt[m.who]||0)+1);
+  people=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+  if(people.length<2){showErr('Am găsit un singur participant. Exportă o conversație cu cel puțin două persoane.');return}
+  $('pickInfo').textContent=`Am găsit ${nf(msgs.length)} de mesaje de la ${people.length} persoane. Alege-te ca să știu de partea cui sunt cifrele.`;
+  $('chips').innerHTML=people.slice(0,30).map((p,i)=>`<button class="chip" type="button" data-i="${i}">${esc(p)} <span style="color:var(--soft);font-weight:400">· ${nf(cnt[p])}</span></button>`).join('');
+  $('chips').onclick=e=>{const b=e.target.closest('.chip');if(b)render(people[+b.dataset.i])};
+  $('start').hidden=true;$('pick').hidden=false;window.scrollTo(0,0);
+}
+function showErr(t){const e=$('err');e.textContent=t;e.hidden=false}
+async function handle(f){
+  $('err').hidden=true;isDemo=false;
+  try{const txt=await readFile(f);msgs=parse(txt);
+    if(msgs.length<5){showErr('Nu am recunoscut formatul. Asigură-te că e fișierul exportat din WhatsApp (.txt sau .zip), nu o captură de ecran.');return}
+    choose();
+  }catch(e){showErr(e.message==='notxt'?'Arhiva nu conține fișierul .txt al conversației.':'Nu am putut citi fișierul. Încearcă exportul „Fără media” sau fișierul .txt din arhivă.')}
+}
+$('file').addEventListener('change',e=>{if(e.target.files[0])handle(e.target.files[0])});
+const dz=$('drop');
+['dragover','dragenter'].forEach(ev=>dz.addEventListener(ev,e=>{e.preventDefault();dz.classList.add('on')}));
+['dragleave','drop'].forEach(ev=>dz.addEventListener(ev,()=>dz.classList.remove('on')));
+dz.addEventListener('drop',e=>{e.preventDefault();if(e.dataTransfer.files[0])handle(e.dataTransfer.files[0])});
+
+/* ---------- demo chat ---------- */
+$('demoBtn').onclick=()=>{
+  let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const A=['ai văzut ce a postat Mara?? 😂','hai la o cafea mâine','am ajuns acasă','sunt mort de somn','trebuie să-ți povestesc ceva','ce faci?','ascultă podcastul ăsta, e genial','mi-e foame','pff ce zi','te sun în 5 min','am găsit un loc nou de brunch ☕','haha da','ești acolo?','răspunde-mi 😭','ok deci uite cum a fost'];
+  const B=['da','haha','ok','😂','sună bine','acum văd','scuze, eram la muncă','pe drum','mersi ❤️','poate mâine'];
+  const out=[];let t=new Date(2025,11,3,19,12).getTime();
+  out.push({t,who:'Alex',txt:'salut! eu sunt Alex, ne-am cunoscut aseară la concert 😄',media:false});
+  out.push({t:t+40*M,who:'Tu',txt:'heii, da, mă gândeam dacă o să-mi scrii',media:false});
+  while(t<new Date(2026,10,29).getTime()){
+    t+=rnd()<.08?(1+rnd()*4)*D:(rnd()<.5?rnd()*10*M:rnd()*14*H);
+    const n=1+Math.floor(rnd()*6);
+    const w0=rnd()<.25?'Tu':'Alex';for(let i=0;i<n;i++){t+=rnd()*3*M;out.push({t,who:i?'Alex':w0,txt:(i||w0==='Alex')?A[Math.floor(rnd()*A.length)]:'bună 🙂',media:rnd()<.04})}
+    if(rnd()<.55){t+=rnd()<.6?rnd()*4*H:rnd()*30*M;out.push({t,who:'Tu',txt:B[Math.floor(rnd()*B.length)],media:false})}
+  }
+  msgs=out;people=['Alex','Tu'];isDemo=true;render('Tu');
+};
+}
+</script>
+</body>
+</html>
