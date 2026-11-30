@@ -154,7 +154,7 @@ async function readFile(f){
 }
 
 /* ---------- parsing WhatsApp exports (Android + iPhone, RO/EN) ---------- */
-const LINE=/^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\s*([AaPp]\.?\s?[Mm]\.?)?\]?\s*(?:[-–]\s*)?(.*)$/;
+const LINE=/^\[?(\d{1,4})[\/.\-](\d{1,2})[\/.\-](\d{1,4}),?\s+(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?(?:\s*([\p{L}.]+(?:[\s-][\p{L}.]+)?))?(?:\]\s*|\s+[-–]\s+)(.*)$/u;
 const MEDIA=/^<?(media omitted|media lipsă|conținut media omis|fișier media omis|image omitted|video omitted|audio omitted|sticker omitted|gif omitted|document omitted|imagine omisă|videoclip omis|audio omis|autocolant omis|attached:|atașat:)/i;
 function parse(text){
   text=text.replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069\ufeff]/g,'').replace(/[\u202f\u00a0]/g,' ');
@@ -162,7 +162,7 @@ function parse(text){
   const info=lines.map(line=>{
     const m=line.match(LINE);if(!m)return null;
     const pre=line.slice(0,line.length-m[8].length);
-    const sig=(line[0]==='['?'B':'')+pre.replace(/\d+/g,'9').replace(/\s+/g,' ').replace(/[AaPp]\.?\s?[Mm]\.?/,'P').trim();
+    const sig=(line[0]==='['?'B':'')+pre.replace(/\d+/g,'9').replace(/\s+/g,' ').replace(/[\p{L}.\-–]+/gu,'P').trim();
     sigs[sig]=(sigs[sig]||0)+1;return {m,sig};
   });
   const top=Object.keys(sigs).sort((a,b)=>sigs[b]-sigs[a])[0];
@@ -183,7 +183,8 @@ function parse(text){
     let d,mo,y;
     if(order==='ymd'){y=r.a;mo=r.b;d=r.c}else if(order==='mdy'){mo=r.a;d=r.b;y=r.c}else{d=r.a;mo=r.b;y=r.c}
     if(y<100)y+=2000;let h=r.h;const ap=r.ap.toLowerCase();
-    if(ap.startsWith('p')&&h<12)h+=12;if(ap.startsWith('a')&&h===12)h=0;
+    const pm=/^(p|după|dupa|seara|seară)/.test(ap),am=/^(a|dimine|noapte)/.test(ap);
+    if(pm&&h<12)h+=12;if(am&&h===12)h=0;
     const t=new Date(y,mo-1,d,h,r.mi,r.s).getTime();if(isNaN(t))continue;
     const txt=r.txt.trim();
     out.push({t,who:r.who,txt,media:MEDIA.test(txt)});
